@@ -133,7 +133,6 @@ with st.container(border=True):
             accept_multiple_files=True,
             max_upload_size=1,
             key=f"credshield_upload_{st.session_state['credshield_upload_key']}",
-            help="Supported: Python, JavaScript, Java, HTML, CSS, JSON, YAML, text, and common configuration files. Maximum 1 MB per file.",
         )
         selected_uploads = uploads or []
         if selected_uploads:
