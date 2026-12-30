@@ -2,6 +2,12 @@
 
 ### Catch the leak before the push.
 
+## 🚀 Live Demo
+
+[**Try CredShield Live**](https://kufkxfpjqkfgspha4xviuv.streamlit.app/)
+
+Try secret detection directly in your browser without installing anything.
+
 CredShield is a **local-first secret detection tool** that helps developers identify potential exposed credentials in source code before they reach a Git repository.
 
 It scans pasted code, uploaded files, local files and folders, and Git staged changes. It also provides a Git pre-commit hook to help prevent accidental credential exposure.
