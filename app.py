@@ -43,6 +43,7 @@ st.markdown(
     [data-testid="column"] { min-width: 0 !important; }
     [data-testid="stTextInput"], [data-testid="stTextInput"] > div, [data-testid="stButton"] { width: 100%; min-width: 0; }
     [data-testid="stTextInput"] input { width: 100%; min-width: 0; }
+    [data-testid="stFileUploaderDropzoneInstructions"] { display: none; }
     h1, h2, h3 { color: var(--cs-text); letter-spacing: -0.025em; }
     .cs-header { display: flex; align-items: center; gap: 1rem; padding: .25rem 0 1.35rem; }
     .cs-shield { width: 52px; height: 58px; flex: 0 0 auto; }
