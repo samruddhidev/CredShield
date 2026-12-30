@@ -12,6 +12,10 @@ It scans pasted code, uploaded files, local files and folders, and Git staged ch
 ![Security](https://img.shields.io/badge/Scanning-Local--First-success)
 
 ---
+## 🖥️ Dashboard Preview
+
+![CredShield Dashboard](screenshots/dashboard.png)
+
 
 ## 🚀 Features
 
