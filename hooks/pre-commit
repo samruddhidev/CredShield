@@ -1,0 +1,15 @@
+#!/bin/sh
+
+hook_dir=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd) || {
+    echo "CredShield: unable to locate the hook directory." >&2
+    exit 1
+}
+
+if command -v python >/dev/null 2>&1; then
+    exec python "$hook_dir/credshield_pre_commit.py"
+elif command -v py >/dev/null 2>&1; then
+    exec py -3 "$hook_dir/credshield_pre_commit.py"
+fi
+
+echo "CredShield: Python 3 was not found on PATH; staged files were not scanned." >&2
+exit 1
