@@ -50,7 +50,11 @@ def test_staged_synthetic_api_key_blocks_commit_without_printing_value(tmp_path)
     result = _run_checker(repo)
 
     assert result.returncode != 0
-    assert "credentials.py:1" in result.stderr
+    assert "CredShield Pre-Commit Security Check" in result.stderr
+    assert "WARNING: Potential exposed credentials detected." in result.stderr
+    assert "Total findings: 1" in result.stderr
+    assert "credentials.py | line 1 | AWS access key" in result.stderr
+    assert "Remove or replace each exposed credential" in result.stderr
     assert "AWS access key" in result.stderr
     assert fake_key not in result.stdout + result.stderr
 
@@ -64,9 +68,9 @@ def test_staged_synthetic_password_blocks_commit(tmp_path):
     result = _run_checker(repo)
 
     assert result.returncode != 0
-    assert "config.py:1" in result.stderr
+    assert "config.py | line 1 | credential assignment" in result.stderr
     assert "credential assignment" in result.stderr
-    assert "stage the corrected file" in result.stderr
+    assert "stage the corrected file(s) again" in result.stderr
     assert fake_password not in result.stdout + result.stderr
 
 
@@ -111,7 +115,7 @@ def test_renamed_staged_file_is_scanned_at_new_path(tmp_path):
     result = _run_checker(repo)
 
     assert result.returncode != 0
-    assert "renamed config.py:1" in result.stderr
+    assert "renamed config.py | line 1 | credential assignment" in result.stderr
     assert fake_password not in result.stdout + result.stderr
 
 
@@ -126,7 +130,7 @@ def test_filename_with_spaces_is_scanned(tmp_path):
     result = _run_checker(repo)
 
     assert result.returncode != 0
-    assert "source folder/config file.py:1" in result.stderr
+    assert "source folder/config file.py | line 1 | credential assignment" in result.stderr
     assert "synthetic spaced-path password" not in result.stdout + result.stderr
 
 
@@ -191,7 +195,10 @@ def test_installed_hook_blocks_commit_through_git(tmp_path):
     )
 
     assert commit.returncode != 0
-    assert "CredShield blocked this commit" in commit.stderr
+    assert "CredShield Pre-Commit Security Check" in commit.stderr
+    assert "WARNING: Potential exposed credentials detected." in commit.stderr
+    assert "Total findings: 1" in commit.stderr
+    assert "credentials.py | line 1 | AWS access key" in commit.stderr
     assert fake_key not in commit.stdout + commit.stderr
 
 

@@ -141,18 +141,24 @@ def run_pre_commit(repo_root: Path) -> int:
         print(f"CredShield: skipped {skipped_unsupported} unsupported or non-file staged item(s).")
 
     if findings or problems:
-        print("CredShield blocked this commit: staged content needs attention.", file=sys.stderr)
-        for path, line_number, kind in findings:
-            print(f"  {path}:{line_number}: {kind}", file=sys.stderr)
-        for path, reason in problems:
-            print(f"  {path}: unable to scan safely ({reason})", file=sys.stderr)
+        print("CredShield Pre-Commit Security Check", file=sys.stderr)
+        print("====================================", file=sys.stderr)
         if findings:
+            print("WARNING: Potential exposed credentials detected.", file=sys.stderr)
+            print(f"Total findings: {len(findings)}", file=sys.stderr)
+            for path, line_number, kind in findings:
+                print(f"  - {path} | line {line_number} | {kind}", file=sys.stderr)
             print(
-                "Remove the exposed credential, then stage the corrected file with git add.",
+                "Remove or replace each exposed credential, then stage the corrected file(s) again with git add.",
                 file=sys.stderr,
             )
-        else:
-            print("Resolve the scan issue and stage the corrected file before committing.", file=sys.stderr)
+        if problems:
+            if not findings:
+                print("WARNING: Some staged files could not be scanned safely.", file=sys.stderr)
+            print(f"Files requiring attention: {len(problems)}", file=sys.stderr)
+            for path, reason in problems:
+                print(f"  - {path}: unable to scan safely ({reason})", file=sys.stderr)
+            print("Resolve the scan issue and stage the corrected file(s) again with git add.", file=sys.stderr)
         return 1
 
     if scanned_files:

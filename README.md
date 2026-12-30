@@ -8,14 +8,14 @@ It scans pasted code, uploaded files, local files and folders, and Git staged ch
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit)
-![Tests](https://img.shields.io/badge/Tests-66%20Passed-brightgreen?logo=pytest)
+![Tests](https://img.shields.io/badge/Tests-69%20Passed-brightgreen?logo=pytest)
 ![Security](https://img.shields.io/badge/Scanning-Local--First-success)
 
 ---
+
 ## 🖥️ Dashboard Preview
 
 ![CredShield Dashboard](screenshots/dashboard.png)
-
 
 ## 🚀 Features
 
@@ -27,7 +27,7 @@ It scans pasted code, uploaded files, local files and folders, and Git staged ch
 | 🔐 Secret Detection | Identify potential API keys, passwords and other credentials |
 | 🚨 Risk Analysis | Classify findings by severity and confidence |
 | 🛡️ Secret Redaction | Mask detected values in displayed findings and reports |
-| 📊 Reports | Export findings in JSON and CSV formats |
+| 📊 Reports | Export findings in JSON and CSV formats, with a text report summary |
 | 🪝 Git Protection | Block commits containing detected exposures through a pre-commit hook |
 
 ## ⚙️ Tech Stack
@@ -70,7 +70,7 @@ python -m pip install -r requirements.txt
 ### 5. Run CredShield
 
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 The dashboard will open in your browser.
@@ -80,20 +80,34 @@ The dashboard will open in your browser.
 CredShield supports three main scanning workflows:
 
 ### 1. Paste Code
+
 - Paste a code snippet into the dashboard.
 - Select the relevant programming language.
 - Run the scan.
 - Review potential exposures and remediation guidance.
 
 ### 2. Upload Files
+
 - Upload one or multiple supported files.
 - Scan their contents in memory.
 - Review findings and per-file scan statuses.
 
 ### 3. Scan Local Paths
+
 - Enter a local file or directory path.
 - Scan supported files within the configured limits.
 - Review detected exposures and export reports.
+
+## 🧪 Demo Files
+
+CredShield includes two sample Python files to help users understand how its detection works.
+
+- **`demo_vulnerable.py`** – Contains synthetic credential-like values to demonstrate potential secret detection.
+- **`demo_safe.py`** – Contains ordinary Python code to demonstrate a clean scan.
+
+You can scan both files through the dashboard and compare the results.
+
+**Note:** The credentials in `demo_vulnerable.py` are fake test values only. Never use real credentials in demonstration files.
 
 ## 🪝 Git Pre-Commit Protection
 
@@ -108,7 +122,7 @@ CredShield includes a Git pre-commit hook that scans staged changes before a com
 
 ### Configure the hook
 
-From your repository directory, configure Git to use CredShield's hooks folder:
+From the root of the CredShield repository, configure Git to use its hooks folder. This setting applies to the CredShield repository only:
 
 ```bash
 git config core.hooksPath hooks
@@ -135,7 +149,7 @@ python -m pytest -v
 **Latest test result:**
 
 ```text
-66 passed
+69 passed
 ```
 
 The test suite covers detection logic, entropy analysis, file scanning, upload scanning, report generation, and Git pre-commit protection.
@@ -144,40 +158,36 @@ The test suite covers detection logic, entropy analysis, file scanning, upload s
 
 ```text
 CredShield/
-│
-├── app.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-│
-├── .streamlit/
-│   └── config.toml
-│
-├── hooks/
-│   ├── pre-commit
-│   └── credshield_pre_commit.py
-│
-├── scanner/
-│   ├── __init__.py
-│   ├── detector.py
-│   ├── entropy.py
-│   ├── file_scanner.py
-│   ├── reporter.py
-│   └── upload_scanner.py
-│
-├── sample_files/
-│   ├── safe_code.py
-│   ├── vulnerable_code.py
-│   └── vulnerable_javascript.js
-│
-└── tests/
-    ├── test_detector.py
-    ├── test_entropy.py
-    ├── test_file_scanner.py
-    ├── test_pasted_code.py
-    ├── test_pre_commit.py
-    ├── test_reporter.py
-    └── test_upload_scanner.py
+|-- app.py
+|-- requirements.txt
+|-- README.md
+|-- .gitignore
+|-- demo_safe.py
+|-- demo_vulnerable.py
+|-- .streamlit/
+|   `-- config.toml
+|-- hooks/
+|   |-- pre-commit
+|   `-- credshield_pre_commit.py
+|-- scanner/
+|   |-- __init__.py
+|   |-- detector.py
+|   |-- entropy.py
+|   |-- file_scanner.py
+|   |-- reporter.py
+|   `-- upload_scanner.py
+|-- sample_files/
+|   |-- safe_code.py
+|   |-- vulnerable_code.py
+|   `-- vulnerable_javascript.js
+`-- tests/
+    |-- test_detector.py
+    |-- test_entropy.py
+    |-- test_file_scanner.py
+    |-- test_pasted_code.py
+    |-- test_pre_commit.py
+    |-- test_reporter.py
+    `-- test_upload_scanner.py
 ```
 
 ## 🔒 Security and Limitations

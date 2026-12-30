@@ -11,6 +11,42 @@ def test_detects_synthetic_aws_api_key():
     assert any(finding.kind in {"AWS access key", "credential assignment"} for finding in findings)
 
 
+def test_aws_key_assignment_is_reported_once_with_specific_type():
+    fake_key = "AKIA1234567890ABCDEF"
+
+    findings = detect_secrets(f'api_key = "{fake_key}"')
+
+    assert len(findings) == 1
+    assert findings[0].kind == "AWS access key"
+    assert findings[0].line_number == 1
+    assert fake_key not in findings[0].excerpt
+
+
+def test_distinct_api_key_and_password_assignments_are_preserved():
+    source = 'api_key = "synthetic-api-value"; password = "synthetic-password-value"'
+
+    findings = detect_secrets(source)
+
+    assert len(findings) == 2
+    assert [finding.line_number for finding in findings] == [1, 1]
+    assert all(finding.kind == "credential assignment" for finding in findings)
+    assert all("synthetic-api-value" not in finding.excerpt for finding in findings)
+    assert all("synthetic-password-value" not in finding.excerpt for finding in findings)
+
+
+def test_multiple_distinct_specific_secrets_on_one_line_are_preserved():
+    aws_key = "AKIA1234567890ABCDEF"
+    github_token = "ghp_" + "A" * 30
+    source = f'api_key = "{aws_key}"; token = "{github_token}"'
+
+    findings = detect_secrets(source)
+
+    assert [finding.kind for finding in findings] == ["AWS access key", "GitHub token"]
+    assert [finding.line_number for finding in findings] == [1, 1]
+    assert all(aws_key not in finding.excerpt for finding in findings)
+    assert all(github_token not in finding.excerpt for finding in findings)
+
+
 def test_detects_password_assignment():
     findings = detect_secrets('password = "synthetic-demo-password"')
 

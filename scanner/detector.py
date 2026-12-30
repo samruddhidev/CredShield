@@ -59,8 +59,10 @@ def detect_secrets(text: str) -> list[Finding]:
     sql_findings = _detect_sql_insert_credentials(text)
     for line_number, line in enumerate(text.splitlines(), start=1):
         findings.extend(sql_findings.get(line_number, ()))
+        specific_spans: list[tuple[int, int]] = []
         for rule, pattern in _RULES:
-            if pattern.search(line):
+            for match in pattern.finditer(line):
+                specific_spans.append(match.span())
                 findings.append(
                     Finding(
                         line_number=line_number,
@@ -73,6 +75,10 @@ def detect_secrets(text: str) -> list[Finding]:
             name = match.group("name")
             value = _unquote(match.group("value"))
             if _is_placeholder(name, value):
+                continue
+            value_start, value_end = match.span("value")
+            if any(start < value_end and end > value_start for start, end in specific_spans):
+                # Keep the more specific pattern finding for this same value.
                 continue
             findings.append(
                 Finding(
