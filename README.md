@@ -1,121 +1,197 @@
-# CredShield
+# 🛡️ CredShield
 
-**Catch the leak before the push.**
+### Catch the leak before the push.
 
-CredShield is a local-first secret detection tool that helps developers identify potential exposed credentials in source code and configuration files before committing code. Scan a pasted snippet, uploaded files, or a local file or folder from the Streamlit dashboard. A Git pre-commit hook can also check staged files and block a commit when it finds a potential exposure.
+CredShield is a **local-first secret detection tool** that helps developers identify potential exposed credentials in source code before they reach a Git repository.
 
-CredShield uses pattern matching and entropy as heuristic signals. It does not contact external APIs, and it does not automatically edit or delete source files.
+It scans pasted code, uploaded files, local files and folders, and Git staged changes. It also provides a Git pre-commit hook to help prevent accidental credential exposure.
 
-## Features
+![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit)
+![Tests](https://img.shields.io/badge/Tests-66%20Passed-brightgreen?logo=pytest)
+![Security](https://img.shields.io/badge/Scanning-Local--First-success)
 
-- Scan source code pasted into the dashboard.
-- Upload and scan multiple files in memory.
-- Scan a local file or folder with the advanced path scanner.
-- Detect common API keys, passwords, tokens, private-key markers, credential assignments, and suspicious high-entropy strings.
-- Review findings with redacted excerpts, line numbers, severity, and confidence.
-- Get beginner-friendly explanations and remediation guidance.
-- See a per-file status summary, including files with findings, clean files, and files skipped or failed.
-- Download filtered findings as JSON or CSV and view a text report summary.
-- Run a Git pre-commit hook that scans staged content and blocks commits when supported files contain detected potential exposures.
+---
 
-## Installation and setup
+## 🚀 Features
 
-In Windows PowerShell, open the project directory and create a virtual environment:
+| Feature | Description |
+|---|---|
+| 📝 Paste Code | Scan code snippets directly through the dashboard |
+| 📂 File Upload | Scan multiple uploaded files |
+| 🔍 Path Scanning | Scan local files and directories |
+| 🔐 Secret Detection | Identify potential API keys, passwords and other credentials |
+| 🚨 Risk Analysis | Classify findings by severity and confidence |
+| 🛡️ Secret Redaction | Mask detected values in displayed findings and reports |
+| 📊 Reports | Export findings in JSON and CSV formats |
+| 🪝 Git Protection | Block commits containing detected exposures through a pre-commit hook |
+
+## ⚙️ Tech Stack
+
+- **Language:** Python
+- **Frontend:** Streamlit
+- **Detection:** Pattern-based matching and entropy analysis
+- **Testing:** Pytest
+- **Version Control:** Git and GitHub
+
+## 🛠️ Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/samruddhidev/CredShield.git
+cd CredShield
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+### 3. Activate the virtual environment
+
+**Windows PowerShell:**
 
 ```powershell
-cd C:\path\to\CredShield
-python -m venv venv
 .\venv\Scripts\Activate.ps1
+```
+
+### 4. Install dependencies
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-If PowerShell does not recognize `python`, install Python 3 and make sure it is available on `PATH`. The dashboard dependencies, including Streamlit, are listed in `requirements.txt`.
+### 5. Run CredShield
 
-## How to use
-
-Start the dashboard from the project root:
-
-```powershell
+```bash
 streamlit run app.py
 ```
 
-Streamlit opens CredShield in your browser. The dashboard provides three scan workflows:
+The dashboard will open in your browser.
 
-### Paste code
+## 🔍 Scanning Workflows
 
-Open **Paste Code**, choose a language label, paste a snippet, and select **Scan pasted code**. The language selector is descriptive; all options use the same local detector. Pasted text is scanned in memory and is not written to disk.
+CredShield supports three main scanning workflows:
 
-### Upload files
+### 1. Paste Code
+- Paste a code snippet into the dashboard.
+- Select the relevant programming language.
+- Run the scan.
+- Review potential exposures and remediation guidance.
 
-Open **Upload Files**, choose one or more supported source or configuration files, then select **Scan for exposed secrets**. Uploads are scanned in memory. The dashboard reports a status for each submitted file so skipped or unreadable files are not presented as clean.
+### 2. Upload Files
+- Upload one or multiple supported files.
+- Scan their contents in memory.
+- Review findings and per-file scan statuses.
 
-### Advanced path scanning
+### 3. Scan Local Paths
+- Enter a local file or directory path.
+- Scan supported files within the configured limits.
+- Review detected exposures and export reports.
 
-Expand **Advanced scanning**, enter a path to a local file or folder, and select **Scan local path**. Folder scans are recursive and bounded by file-count and byte-size limits. Common generated and version-control directories are skipped.
+## 🪝 Git Pre-Commit Protection
 
-### Review findings and reports
+CredShield includes a Git pre-commit hook that scans staged changes before a commit is created.
 
-Findings show a file or source label, line number, credential type, risk level, confidence, a redacted excerpt, and remediation guidance. Use the severity and credential-type filters to narrow the findings. The JSON and CSV buttons download the currently filtered findings; the expandable text report summarizes the scan results. Reports contain redacted excerpts only.
+**How it works:**
 
-## Git pre-commit hook
+1. A developer stages files using Git.
+2. The hook scans supported staged file contents.
+3. If potential credential exposure is detected, the commit is blocked.
+4. If no findings are detected, the commit can proceed.
 
-The hook scans supported source and configuration files that are staged for commit. It reads the staged Git index version of each file, so unstaged working-tree edits are not scanned. Deleted files are ignored, unsupported staged items are skipped, and supported staged files that cannot be read safely block the commit. The hook reports file paths, line numbers, and finding types without printing matched credential values. It does not modify source files.
+### Configure the hook
 
-Python 3 must be available on `PATH`. The launcher uses `python` when available and falls back to `py -3`.
-
-Configure the hook from the CredShield project root in the repository where you want it active. Git Bash must be installed for these instructions.
-
-### Windows with Git Bash
+From your repository directory, configure Git to use CredShield's hooks folder:
 
 ```bash
 git config core.hooksPath hooks
-chmod +x hooks/pre-commit
 ```
 
-### Windows with PowerShell
+Make sure the hook is executable in environments that require executable permissions.
 
-```powershell
-git config core.hooksPath hooks
-bash -c "chmod +x hooks/pre-commit"
-```
+To disable this configuration later:
 
-For an external repository, configure `core.hooksPath` to CredShield's hooks directory. For example, from the external repository in PowerShell:
-
-```powershell
-git config core.hooksPath "C:/path/to/CredShield/hooks"
-```
-
-The hook locates its Python helper relative to the launcher, so it can run from that external hooks directory. The configuration is local to the repository. To disable the hook for that repository:
-
-```powershell
+```bash
 git config --unset core.hooksPath
 ```
 
-## Project structure
+## 🧪 Testing
+
+CredShield uses Pytest for automated testing.
+
+Run the complete test suite:
+
+```bash
+python -m pytest -v
+```
+
+**Latest test result:**
+
+```text
+66 passed
+```
+
+The test suite covers detection logic, entropy analysis, file scanning, upload scanning, report generation, and Git pre-commit protection.
+
+## 📁 Project Structure
 
 ```text
 CredShield/
-|-- app.py                       # Streamlit dashboard
-|-- requirements.txt             # Python dependencies
-|-- scanner/
-|   |-- detector.py              # Credential pattern detection and redaction
-|   |-- entropy.py               # Entropy-based supporting checks
-|   |-- file_scanner.py          # Bounded local file and folder scanning
-|   |-- reporter.py              # Redacted report and summary formatting
-|   `-- upload_scanner.py        # In-memory pasted-code and upload scanning
-|-- hooks/
-|   |-- pre-commit               # Git hook launcher
-|   `-- credshield_pre_commit.py # Staged Git content scanner
-|-- tests/                       # Pytest regression and security tests
-`-- sample_files/                # Safe and deliberately vulnerable demo samples
+│
+├── app.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+│
+├── .streamlit/
+│   └── config.toml
+│
+├── hooks/
+│   ├── pre-commit
+│   └── credshield_pre_commit.py
+│
+├── scanner/
+│   ├── __init__.py
+│   ├── detector.py
+│   ├── entropy.py
+│   ├── file_scanner.py
+│   ├── reporter.py
+│   └── upload_scanner.py
+│
+├── sample_files/
+│   ├── safe_code.py
+│   ├── vulnerable_code.py
+│   └── vulnerable_javascript.js
+│
+└── tests/
+    ├── test_detector.py
+    ├── test_entropy.py
+    ├── test_file_scanner.py
+    ├── test_pasted_code.py
+    ├── test_pre_commit.py
+    ├── test_reporter.py
+    └── test_upload_scanner.py
 ```
 
-## Security and limitations
+## 🔒 Security and Limitations
 
-- Scanning is performed locally; CredShield does not require an external API or send source code to an external service.
-- Findings are heuristic indicators. A finding does not prove that a detected value is a real or valid credential.
-- A clean scan does not guarantee that a file contains no secrets. Patterns, formats, encodings, and context can vary.
-- CredShield does not automatically delete, rewrite, or otherwise modify scanned source files.
-- Displayed findings and generated reports use redacted excerpts. Treat the source file itself as sensitive if it may contain a real credential, and rotate any credential that may have been exposed.
-- The Git hook checks supported staged files only and applies scanner file-count and size limits. Unsupported files are skipped.
+- CredShield performs scanning locally and does not rely on external APIs.
+- Detected values are redacted in findings and generated reports.
+- Detection is heuristic-based. A finding does not prove that a credential is valid.
+- A clean scan does not guarantee that a file is free from secrets.
+- Detection depends on supported file types, scanning limits, encoding, and detection patterns.
+- CredShield does not automatically modify or delete source files.
+- If a real credential is exposed, revoke or rotate it immediately.
 
+## 🎯 Project Goal
+
+CredShield aims to make secure coding practices easier by helping developers catch accidental credential exposure before pushing code to a repository.
+
+**Catch the leak before the push.** 🔐
+
+---
+
+*Built with Python, Streamlit, and a focus on developer security.*
